@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eduardo-leiva-zumelzu.vercel.app/sitemap.xml
