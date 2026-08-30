@@ -15,10 +15,9 @@ const CONFIG = {
   // Si lo dejas vacío, el enlace "Agendar una reunión" apunta al formulario.
   schedulingUrl: '',
 
-  // Endpoint del formulario (Formspree, Getform, Basin, Netlify Forms...).
-  // Ejemplo: 'https://formspree.io/f/xxxxxxxx'
-  // Si queda vacío, el formulario abre el cliente de correo con todo prellenado.
-  formEndpoint: ''
+  // Endpoint del formulario (Formspree). Las solicitudes llegan al correo de arriba.
+  // Si se deja vacío, el formulario abre el cliente de correo con todo prellenado.
+  formEndpoint: 'https://formspree.io/f/moeqjqev'
 };
 
 const EMAIL = CONFIG.emailUser + '@' + CONFIG.emailDomain;
@@ -251,7 +250,7 @@ function buildMessage(data) {
 
 // Si el programa de correo no se abre (o el navegador lo bloquea), el texto
 // queda visible para copiarlo. La solicitud nunca se pierde.
-function showFallback(data) {
+function showFallback(data, abrirCorreo = true) {
   const subject = `Solicitud de asesoría — ${data.organizacion || data.nombre}`;
   const message = buildMessage(data);
 
@@ -272,8 +271,10 @@ function showFallback(data) {
   area.value = 'Asunto: ' + subject + '\n\n' + message;
   area.addEventListener('focus', () => area.select());
 
-  window.location.href =
-    `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+  if (abrirCorreo) {
+    window.location.href =
+      `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+  }
 }
 
 if (form) {
@@ -305,21 +306,34 @@ if (form) {
     const originalLabel = button.textContent;
     button.textContent = 'Enviando…';
 
+    // `email` hace que al responder el correo la respuesta llegue a quien escribió;
+    // `_subject` define el asunto que se ve en la bandeja de entrada.
+    const envio = Object.assign({}, data, {
+      email: data.correo,
+      _subject: `Solicitud de asesoría — ${data.organizacion || data.nombre}`
+    });
+
     try {
       const res = await fetch(CONFIG.formEndpoint, {
         method: 'POST',
         headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(envio)
       });
 
+      if (res.status === 429) throw new Error('limite');
       if (!res.ok) throw new Error('Respuesta ' + res.status);
 
       form.reset();
+      const panelPrevio = $('#formFallback');
+      if (panelPrevio) panelPrevio.remove();
       status.textContent = 'Solicitud enviada. Te responderé a la brevedad al correo indicado.';
       status.classList.add('ok');
     } catch (err) {
-      status.textContent = 'No fue posible enviar el formulario. Escríbeme directamente a ' + EMAIL + '.';
+      status.textContent = err.message === 'limite'
+        ? 'El formulario recibió muchos envíos en poco tiempo. Espera unos minutos o escríbeme directamente a ' + EMAIL + '.'
+        : 'No fue posible enviar el formulario. Copia el texto de abajo y envíamelo a ' + EMAIL + '.';
       status.classList.add('err');
+      showFallback(data, false);
     } finally {
       button.disabled = false;
       button.textContent = originalLabel;
