@@ -109,7 +109,7 @@ onScroll();
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 if (!reduceMotion && 'IntersectionObserver' in window) {
-  const all = $$('.section-head, .prose, .need, .service, .method li, .timeline li, .client-card, .form, .contact-intro, .hero-card');
+  const all = $$('.section-head, .prose, .need, .service, .method li, .register li, .client-card, .form, .contact-intro, .hero-card');
 
   // Lo que ya está en la primera pantalla se muestra de inmediato:
   // la animación nunca puede dejar contenido invisible.
