@@ -15,6 +15,10 @@ const CONFIG = {
   // Si lo dejas vacío, el enlace "Agendar una reunión" apunta al formulario.
   schedulingUrl: '',
 
+  // Número de WhatsApp en formato internacional, solo dígitos (sin +, espacios ni guiones).
+  whatsappNumber: '56985768891',
+  whatsappMessage: 'Hola Eduardo, quiero conversar sobre un proyecto.',
+
   // Endpoint del formulario (Formspree). Las solicitudes llegan al correo de arriba.
   // Si se deja vacío, el formulario abre el cliente de correo con todo prellenado.
   formEndpoint: 'https://formspree.io/f/moeqjqev'
@@ -35,6 +39,14 @@ const emailLink = $('#contactEmailLink');
 if (emailLink) {
   emailLink.textContent = EMAIL;
   emailLink.href = 'mailto:' + EMAIL;
+}
+
+const whatsappLink = $('#whatsappLink');
+if (whatsappLink && CONFIG.whatsappNumber) {
+  whatsappLink.href = 'https://wa.me/' + CONFIG.whatsappNumber +
+    '?text=' + encodeURIComponent(CONFIG.whatsappMessage);
+  whatsappLink.target = '_blank';
+  whatsappLink.rel = 'noopener';
 }
 
 const schedLink = $('#schedulingLink');
